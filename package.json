@@ -14,7 +14,7 @@
     "db:studio": "drizzle-kit studio",
     "auth:secret": "vpx @better-auth/cli@latest secret",
     "auth:generate": "vpx @better-auth/cli@latest generate --y --output ./src/server/db/schema/auth.ts && vp check --fix",
-    "auth:admin:create": "vpx auth@latest create-admin",
+    "auth:admin:create": "vpx auth@latest create-admin --yes --email admin@example.com --password admin --name \"John Doe\"",
     "prepare": "vp config"
   },
   "dependencies": {
