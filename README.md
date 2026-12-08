@@ -16,8 +16,11 @@ animated GIFs are served as originals.
    settings match the development Compose services; do not use their credentials
    in production.
 3. Start PostgreSQL and RustFS with `vp run dev:docker:up`.
-4. Apply the database migrations with `vp run db:migrate`.
-5. Start the app with `vp run dev` and open <http://localhost:3000/>.
+4. Start the app with `vp dev` and open <http://localhost:3000/>. Database
+   migrations and bucket initialization complete before the development server
+   starts. Startup logs report their progress; a failure prevents the server from
+   starting. Vite's internal restarts do not repeat initialization; stop and
+   start `vp dev` again to run it after changing the database or S3 settings.
 
 Uploads require an account. RustFS stores originals and cached variants; the
 bucket and cache expiration policy are initialized by the application.

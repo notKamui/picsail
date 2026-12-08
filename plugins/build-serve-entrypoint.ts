@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import * as Vite from 'vite-plus'
 
 export function buildServeEntrypoint(): Vite.PluginOption {
@@ -19,7 +20,7 @@ export function buildServeEntrypoint(): Vite.PluginOption {
           minify: 'oxc',
           outDir: 'dist',
           rolldownOptions: {
-            external: (id) => !id.startsWith('.') && !id.startsWith('/'),
+            external: (id) => !id.startsWith('.') && !isAbsolute(id),
             output: {
               entryFileNames: 'serve.js',
               format: 'es',

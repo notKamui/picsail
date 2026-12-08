@@ -1,0 +1,101 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { createServer, resolveConfig } from 'vite'
+import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { createDevStartupPlugin } from './dev-server-start'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+it('does not initialize during tests or builds', async () => {
+  const initialize = vi.fn(async () => {})
+  const plugin = createDevStartupPlugin('test', initialize)()
+  const server = await createServer({
+    configFile: false,
+    mode: 'test',
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+    plugins: [plugin],
+  })
+  await server.close()
+
+  const buildConfig = await resolveConfig(
+    { configFile: false, logLevel: 'silent', plugins: [plugin] },
+    'build',
+  )
+  expect(buildConfig.plugins.some(({ name }) => name === 'picsail-test')).toBe(false)
+  expect(initialize).not.toHaveBeenCalled()
+})
+
+it('runs startup steps again only after a fully stopped server is started', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'picsail-vite-start-'))
+  const configFile = join(directory, 'vite.config.ts')
+  const pluginUrl = pathToFileURL(resolve('plugins/dev-server-start.ts')).href
+  const database = vi.fn()
+  const storage = vi.fn()
+  const configLoaded = vi.fn()
+  const afterStartup = vi.fn()
+  vi.stubGlobal('testDatabaseStartup', database)
+  vi.stubGlobal('testStorageStartup', storage)
+  vi.stubGlobal('testConfigLoaded', configLoaded)
+  vi.stubGlobal('testAfterStartup', afterStartup)
+
+  try {
+    await writeFile(
+      configFile,
+      `import { createDevStartupPlugin } from ${JSON.stringify(pluginUrl)}
+globalThis.testConfigLoaded()
+export default {
+  plugins: [
+    createDevStartupPlugin('database', async () => globalThis.testDatabaseStartup())(),
+    createDevStartupPlugin('storage', async () => globalThis.testStorageStartup())(),
+    { name: 'test-after-startup', configureServer() { globalThis.testAfterStartup() } },
+  ],
+}
+`,
+    )
+    const options = {
+      configFile,
+      root: process.cwd(),
+      mode: 'development',
+      logLevel: 'silent' as const,
+      server: { middlewareMode: true },
+    }
+
+    const server = await createServer(options)
+    try {
+      expect(database).toHaveBeenCalledOnce()
+      expect(storage).toHaveBeenCalledOnce()
+
+      await server.restart()
+      await server.restart(true)
+      expect(configLoaded).toHaveBeenCalledTimes(3)
+      expect(database).toHaveBeenCalledOnce()
+      expect(storage).toHaveBeenCalledOnce()
+
+      afterStartup.mockImplementationOnce(() => {
+        throw new Error('restart failed')
+      })
+      await server.restart()
+      await server.restart()
+      expect(configLoaded).toHaveBeenCalledTimes(5)
+      expect(database).toHaveBeenCalledOnce()
+      expect(storage).toHaveBeenCalledOnce()
+    } finally {
+      await server.close()
+    }
+
+    const newServer = await createServer(options)
+    try {
+      expect(database).toHaveBeenCalledTimes(2)
+      expect(storage).toHaveBeenCalledTimes(2)
+    } finally {
+      await newServer.close()
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})

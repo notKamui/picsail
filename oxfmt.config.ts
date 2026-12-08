@@ -20,6 +20,7 @@ export default {
     '**/node_modules/**',
     '**/pnpm-lock.yaml',
     '**/src/routeTree.gen.ts',
+    '**/src/dev-modules.gen.ts',
     '**/.drizzle/**',
     '**/dist/**',
   ],

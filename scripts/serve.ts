@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { inArray } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/postgres-js'
-import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import postgres from 'postgres'
 import { FastResponse, serve, type ServerMiddleware } from 'srvx'
 import { patchGlobalRequest } from 'srvx/node'
 import { staticMiddleware } from 'srvx/static'
+import { migrateDatabase } from '../src/server/db/migrate'
 import { user } from '../src/server/db/schema/auth'
 
 const clientDirectory = fileURLToPath(new URL('../dist/client/', import.meta.url))
@@ -156,7 +156,7 @@ async function runMigrations() {
   const client = postgres(databaseUrl)
   try {
     const db = drizzle({ client })
-    await migrate(db, { migrationsFolder: migrationsDirectory })
+    await migrateDatabase(db, migrationsDirectory)
 
     const adminEmails = (process.env.ADMIN_EMAILS ?? '')
       .split(',')
