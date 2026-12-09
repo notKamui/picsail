@@ -32,8 +32,8 @@ describe('dev login picker', () => {
       ],
     )
     const html = renderPicker(client)
-    expect(html).toContain('<option value="first" selected="">First User (first@example.test)')
-    expect(html).toContain('<option value="second">Second User (second@example.test)')
+    expect(html).toContain('First User (first@example.test)')
+    expect(html).toContain('role="combobox"')
   })
 
   it('offers a retry when accounts cannot be loaded', async () => {

@@ -17,6 +17,7 @@ export type DevModules = {
   '/src/components/ui/field.tsx': typeof import('./components/ui/field')
   '/src/components/ui/input.tsx': typeof import('./components/ui/input')
   '/src/components/ui/label.tsx': typeof import('./components/ui/label')
+  '/src/components/ui/select.tsx': typeof import('./components/ui/select')
   '/src/components/ui/separator.tsx': typeof import('./components/ui/separator')
   '/src/components/ui/sheet.tsx': typeof import('./components/ui/sheet')
   '/src/components/ui/sidebar.tsx': typeof import('./components/ui/sidebar')

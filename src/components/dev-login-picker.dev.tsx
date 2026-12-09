@@ -2,6 +2,13 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as z from 'zod'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const devUsersSchema = z.array(
   z.object({
@@ -39,10 +46,8 @@ export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
       await onLogin()
     },
   })
-  const selectedUserId =
-    selectedId && users.data?.some((user) => user.id === selectedId)
-      ? selectedId
-      : (users.data?.[0]?.id ?? '')
+  const selectedUser = users.data?.find((user) => user.id === selectedId) ?? users.data?.[0]
+  const selectedUserId = selectedUser?.id ?? ''
 
   return (
     <div className="w-full space-y-3 border-t border-border pt-4">
@@ -67,24 +72,26 @@ export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
           <label className="block text-sm font-medium" htmlFor="dev-login-user">
             Quick login as
           </label>
-          <select
-            id="dev-login-user"
-            className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 md:h-10 md:text-sm"
+          <Select
             value={selectedUserId}
             disabled={!users.data?.length || login.isPending}
-            onChange={(event) => setSelectedId(event.currentTarget.value)}
+            onValueChange={setSelectedId}
           >
-            {users.isPending ? (
-              <option value="">Loading local accounts…</option>
-            ) : !users.data?.length ? (
-              <option value="">No accounts available</option>
-            ) : null}
-            {users.data?.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name} ({user.email})
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="dev-login-user" className="h-11 w-full md:h-10">
+              <SelectValue
+                placeholder={users.isPending ? 'Loading local accounts…' : 'No accounts available'}
+              >
+                {selectedUser ? `${selectedUser.name} (${selectedUser.email})` : undefined}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {users.data?.map((user) => (
+                <SelectItem key={user.id} value={user.id}>
+                  {user.name} ({user.email})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
             type="button"
             variant="outline"

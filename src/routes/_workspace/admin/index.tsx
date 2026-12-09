@@ -3,6 +3,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { FilePagination } from '@/components/file-pagination'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { adminFilesQueryOptions, DEFAULT_FILE_PAGE_SIZE } from '@/lib/file-list-query'
 import { formatDateLong, formatNumber } from '@/lib/format'
 import { orpc } from '@/lib/orpc'
@@ -97,23 +104,27 @@ function AdminFiles({ userId }: { userId: string }) {
         <p className="text-sm text-muted-foreground">
           {formatNumber(pagination.total)} {pagination.total === 1 ? 'file' : 'files'}
         </p>
-        <label className="flex items-center gap-2 text-sm">
-          Per page
-          <select
-            value={pageSize}
-            onChange={(event) => {
-              setPageSize(Number(event.currentTarget.value))
+        <div className="flex items-center gap-2 text-sm">
+          <label htmlFor="admin-page-size">Per page</label>
+          <Select
+            value={String(pageSize)}
+            onValueChange={(value) => {
+              setPageSize(Number(value))
               setPage(1)
             }}
-            className="rounded-md border border-border bg-card px-2 py-1 focus-visible:ring-2 focus-visible:ring-ring/40"
           >
-            {[5, 10, 20, 50].map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger id="admin-page-size" size="sm">
+              <SelectValue>{pageSize}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {[5, 10, 20, 50].map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
       {error && (
         <p role="alert" className="mt-4 text-sm text-destructive">
