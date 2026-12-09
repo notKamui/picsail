@@ -2,9 +2,19 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, createServer } from 'vite'
-import { expect, it } from 'vite-plus/test'
+import { expect, expectTypeOf, it } from 'vite-plus/test'
+import * as z from 'zod'
 import { devOnlyPlugin } from './dev-only'
+import { createDevModuleLoader } from './dev-server-start'
 import { orpcRouterPlugin } from './orpc-router'
+
+type FeatureModules = {
+  '/src/feature.dev.ts': unknown
+}
+
+type RouterModules = {
+  '/src/server/orpc/router.gen.ts': unknown
+}
 
 function routerPlugins() {
   return [
@@ -36,7 +46,12 @@ it('keeps marked modules in development and strips them from client and server b
     })
 
     try {
-      const feature: Record<string, unknown> = await server.ssrLoadModule('/src/feature.dev.ts')
+      const loadModule = createDevModuleLoader<FeatureModules>(server)
+      const feature = z
+        .object({ default: z.string() })
+        .parse(await loadModule('/src/feature.dev.ts'))
+      expectTypeOf(feature.default).toEqualTypeOf<string>()
+      expectTypeOf<'/src/missing.ts'>().not.toExtend<Parameters<typeof loadModule>[0]>()
       expect(feature.default).toBe('development-only-secret')
       expect(server.config.define?.['import.meta.env.PICSAIL_DEV']).toBe(true)
     } finally {
@@ -93,7 +108,15 @@ it('excludes generated development routes and their implementation from builds',
       plugins: routerPlugins(),
     })
     try {
-      const { router } = await server.ssrLoadModule('/src/server/orpc/router.gen.ts')
+      const loadModule = createDevModuleLoader<RouterModules>(server)
+      const { router } = z
+        .object({
+          router: z.strictObject({
+            dev: z.strictObject({ login: z.string() }),
+            files: z.strictObject({ list: z.string() }),
+          }),
+        })
+        .parse(await loadModule('/src/server/orpc/router.gen.ts'))
       expect(router).toEqual({ dev: { login: 'dev-login' }, files: { list: 'public-files-list' } })
     } finally {
       await server.close()
