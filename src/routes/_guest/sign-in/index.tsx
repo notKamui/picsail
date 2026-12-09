@@ -45,6 +45,13 @@ function SignInPage() {
   const { redirect } = Route.useSearch()
   const returnTo = safeAuthRedirect(redirect)
   const [authError, setAuthError] = useState<string | null>(null)
+
+  async function completeSignIn() {
+    await queryClient.invalidateQueries({ queryKey: currentUserQueryOptions().queryKey })
+    await navigate({ href: returnTo })
+    await router.invalidate()
+  }
+
   const form = useForm({
     defaultValues: {
       email: '',
@@ -64,9 +71,7 @@ function SignInPage() {
         setAuthError(result.error.message ?? 'Could not sign in')
         return
       }
-      await queryClient.invalidateQueries({ queryKey: currentUserQueryOptions().queryKey })
-      await navigate({ href: returnTo })
-      await router.invalidate()
+      await completeSignIn()
     },
   })
 
@@ -129,14 +134,7 @@ function SignInPage() {
           </form.Subscribe>
           {DevLoginPicker ? (
             <Suspense fallback={null}>
-              <DevLoginPicker
-                onLogin={async () => {
-                  await queryClient.invalidateQueries({
-                    queryKey: currentUserQueryOptions().queryKey,
-                  })
-                  await navigate({ href: returnTo })
-                }}
-              />
+              <DevLoginPicker onLogin={completeSignIn} />
             </Suspense>
           ) : null}
           <Button variant="link" asChild className="h-11 w-full justify-center px-0 md:h-10">
