@@ -61,6 +61,7 @@ export type DevModules = {
   '/src/routes/index.tsx': typeof import('./routes/index')
   '/src/server/admin/list-files.rpc.ts': typeof import('./server/admin/list-files.rpc')
   '/src/server/auth/dev-login.dev.ts': typeof import('./server/auth/dev-login.dev')
+  '/src/server/auth/dev-session.dev.ts': typeof import('./server/auth/dev-session.dev')
   '/src/server/auth/index.ts': typeof import('./server/auth/index')
   '/src/server/auth/session.ts': typeof import('./server/auth/session')
   '/src/server/db/index.ts': typeof import('./server/db/index')

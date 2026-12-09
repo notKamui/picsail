@@ -130,7 +130,6 @@ function SignInPage() {
                     queryKey: currentUserQueryOptions().queryKey,
                   })
                   await navigate({ href: returnTo })
-                  await router.invalidate()
                 }}
               />
             </Suspense>
