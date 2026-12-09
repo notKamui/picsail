@@ -7,6 +7,7 @@ import fmt from './oxfmt.config.ts'
 import lint from './oxlint.config.ts'
 import { buildServeEntrypoint } from './plugins/build-serve-entrypoint.ts'
 import { devModulesPlugin } from './plugins/dev-modules.ts'
+import { devOnlyPlugin } from './plugins/dev-only.ts'
 import { ensureBucketPlugin } from './plugins/ensure-bucket.ts'
 import { migrateDatabasePlugin } from './plugins/migrate-database.ts'
 import { orpcRouterPlugin } from './plugins/orpc-router.ts'
@@ -27,6 +28,7 @@ const config = defineConfig({
     orpcRouterPlugin({ proceduresDir: 'src/server', outputFile: 'src/server/orpc/router.gen.ts' }),
     tanstackStart(),
     react({ compiler: true }),
+    devOnlyPlugin(),
     devModulesPlugin({ sourceDir: 'src', outputFile: 'src/dev-modules.gen.ts' }),
     migrateDatabasePlugin(),
     ensureBucketPlugin(),

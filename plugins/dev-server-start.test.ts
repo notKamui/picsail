@@ -3,11 +3,43 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createServer, resolveConfig } from 'vite'
-import { afterEach, expect, it, vi } from 'vite-plus/test'
-import { createDevStartupPlugin } from './dev-server-start'
+import { afterEach, expect, expectTypeOf, it, vi } from 'vite-plus/test'
+import type { DevModules } from '../src/dev-modules.gen'
+import { createDevModuleLoader, createDevStartupPlugin } from './dev-server-start'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+})
+
+it('loads source modules with types tied to their paths', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'picsail-vite-loader-'))
+  const server = await createServer({
+    configFile: false,
+    cacheDir,
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+    plugins: [
+      {
+        name: 'fake-env',
+        enforce: 'pre',
+        load(id) {
+          if (id.replaceAll('\\', '/').endsWith('/src/lib/env/server.ts')) {
+            return "export const env = { BASE_URL: 'http://localhost:3000' }"
+          }
+        },
+      },
+    ],
+  })
+  try {
+    const loadModule = createDevModuleLoader(server)
+    const module = await loadModule('/src/lib/env/server.ts')
+    expectTypeOf(module).toEqualTypeOf<DevModules['/src/lib/env/server.ts']>()
+    expectTypeOf<'/src/lib/env/missing.ts'>().not.toExtend<Parameters<typeof loadModule>[0]>()
+    expect(module.env.BASE_URL).toBe('http://localhost:3000')
+  } finally {
+    await server.close()
+    await rm(cacheDir, { recursive: true, force: true })
+  }
 })
 
 it('does not initialize during tests or builds', async () => {

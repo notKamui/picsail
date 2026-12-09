@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import * as z from 'zod'
 import { AuthField } from '@/components/auth-field'
 import { AuthPageLayout } from '@/components/auth-page-layout'
@@ -20,6 +20,10 @@ import { authClient } from '@/lib/auth-client'
 import { safeAuthRedirect } from '@/lib/auth-redirect'
 import { currentUserQueryOptions } from '@/lib/session-query'
 import { tryAsync } from '@/lib/try'
+
+const DevLoginPicker = import.meta.env.PICSAIL_DEV
+  ? lazy(() => import('@/components/dev-login-picker.dev'))
+  : null
 
 const signInSchema = z.object({
   email: z.email('Enter a valid email'),
@@ -118,6 +122,19 @@ function SignInPage() {
               </Button>
             )}
           </form.Subscribe>
+          {DevLoginPicker ? (
+            <Suspense fallback={null}>
+              <DevLoginPicker
+                onLogin={async () => {
+                  await queryClient.invalidateQueries({
+                    queryKey: currentUserQueryOptions().queryKey,
+                  })
+                  await navigate({ href: returnTo })
+                  await router.invalidate()
+                }}
+              />
+            </Suspense>
+          ) : null}
           <Button variant="link" asChild className="w-full justify-center px-0">
             <Link to="/sign-up" search={{ redirect: returnTo }}>
               Need an account? Create one

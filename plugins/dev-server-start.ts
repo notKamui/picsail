@@ -15,6 +15,10 @@ export type DevStartupContext = {
   loadModule: <P extends keyof DevModules>(path: P) => Promise<DevModules[P]>
 }
 
+export function createDevModuleLoader(server: ViteDevServer): DevStartupContext['loadModule'] {
+  return async (path) => (await server.ssrLoadModule(path)) as never
+}
+
 export function createDevStartupPlugin(
   name: string,
   initialize: (context: DevStartupContext) => Promise<void>,
@@ -44,7 +48,7 @@ export function createDevStartupPlugin(
           await initialize({
             server,
             logger,
-            loadModule: async (path) => (await server.ssrLoadModule(path)) as never,
+            loadModule: createDevModuleLoader(server),
           })
         } catch (error) {
           logger.error('Startup failed:', error)

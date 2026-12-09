@@ -17,7 +17,10 @@ export const auth = createServerOnlyFn(() =>
     emailAndPassword: {
       enabled: true,
     },
-    plugins: [admin(), tanstackStartCookies()],
+    plugins: [
+      admin(import.meta.env.PICSAIL_DEV ? { allowImpersonatingAdmins: true } : undefined),
+      tanstackStartCookies(),
+    ],
     advanced: {
       database: {
         joins: true,

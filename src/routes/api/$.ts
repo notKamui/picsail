@@ -4,6 +4,7 @@ import { OpenAPIReferenceHandlerPlugin } from '@orpc/openapi/plugins'
 import { onError } from '@orpc/server'
 import { ZodToJsonSchemaConverter } from '@orpc/zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { getRequestIP } from '@tanstack/react-start/server'
 import {
   createPublicApiCorsPlugin,
   createTmpFileUploadPlugin,
@@ -46,6 +47,14 @@ export const Route = createFileRoute('/api/$')({
   server: {
     handlers: {
       ANY: async ({ request }) => {
+        if (import.meta.env.PICSAIL_DEV) {
+          const path = new URL(request.url).pathname
+          if (path === '/api/__dev/login' || path === '/api/__dev/login/users') {
+            const { default: handleDevLogin } = await import('@/server/auth/dev-login.dev')
+            return handleDevLogin(request, getRequestIP())
+          }
+        }
+
         const { response } = await handler.handle(normalizeFetchRequest(request), {
           prefix: '/api',
         })
