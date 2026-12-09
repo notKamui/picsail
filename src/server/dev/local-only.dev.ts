@@ -1,4 +1,4 @@
-import { ORPCError } from '@orpc/server'
+import { ORPCError, os } from '@orpc/server'
 import { getRequest, getRequestIP } from '@tanstack/react-start/server'
 
 function isLocalRequest(request: Request, address: string | undefined) {
@@ -22,12 +22,11 @@ function isLocalRequest(request: Request, address: string | undefined) {
   }
 }
 
-/**
- * Restricts development procedures to same-origin requests from the loopback interface.
- * @throws FORBIDDEN when the peer, host or origin is not local.
- */
-export default function assertLocalRequest() {
+const localProcedure = os.use(({ next }) => {
   if (!isLocalRequest(getRequest(), getRequestIP())) {
     throw new ORPCError('FORBIDDEN', { message: 'Dev login is available only from localhost.' })
   }
-}
+  return next()
+})
+
+export default localProcedure

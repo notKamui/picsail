@@ -1,11 +1,11 @@
 import { openapi } from '@orpc/openapi'
-import { ORPCError, os } from '@orpc/server'
+import { ORPCError } from '@orpc/server'
 import { APIError } from 'better-auth/api'
 import * as z from 'zod'
 import { auth } from '@/server/auth'
-import assertLocalRequest from './local-only.dev'
+import localProcedure from './local-only.dev'
 
-export default os
+export default localProcedure
   .meta(
     openapi({
       method: 'POST',
@@ -16,7 +16,6 @@ export default os
   )
   .input(z.object({ userId: z.string().min(1) }))
   .handler(async ({ input }) => {
-    assertLocalRequest()
     try {
       await auth.api.devSignIn({ body: { userId: input.userId } })
     } catch (error) {
