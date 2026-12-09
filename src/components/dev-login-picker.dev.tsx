@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import * as z from 'zod'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -9,14 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-
-const devUsersSchema = z.array(
-  z.object({
-    id: z.string(),
-    name: z.string(),
-    email: z.email(),
-  }),
-)
+import { orpc } from '@/lib/orpc'
 
 type DevLoginPickerProps = {
   onLogin: () => Promise<void>
@@ -25,26 +17,14 @@ type DevLoginPickerProps = {
 export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const users = useQuery({
-    queryKey: ['dev-login', 'users'],
-    queryFn: async () => {
-      const response = await fetch('/api/__dev/login/users')
-      if (!response.ok) throw new Error('Could not load local accounts.')
-      return devUsersSchema.parse(await response.json())
-    },
+    ...orpc.dev.users.queryOptions(),
     staleTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
   })
   const login = useMutation({
-    mutationFn: async (userId: string) => {
-      const response = await fetch('/api/__dev/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId }),
-      })
-      if (!response.ok) throw new Error('Could not sign in as the selected account.')
-      await onLogin()
-    },
+    ...orpc.dev.login.mutationOptions(),
+    onSuccess: onLogin,
   })
   const selectedUser = users.data?.find((user) => user.id === selectedId) ?? users.data?.[0]
   const selectedUserId = selectedUser?.id ?? ''
@@ -97,7 +77,7 @@ export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
             variant="outline"
             className="h-11 w-full md:h-10"
             disabled={!selectedUserId || login.isPending}
-            onClick={() => login.mutate(selectedUserId)}
+            onClick={() => login.mutate({ userId: selectedUserId })}
           >
             {login.isPending ? 'Signing in…' : 'Quick sign in'}
           </Button>

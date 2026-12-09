@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { orpc } from '@/lib/orpc'
 import DevLoginPicker from './dev-login-picker.dev'
 
 function renderPicker(client: QueryClient) {
@@ -11,12 +12,26 @@ function renderPicker(client: QueryClient) {
   )
 }
 
+vi.mock('@/lib/orpc', () => {
+  return {
+    orpc: {
+      dev: {
+        users: {
+          queryKey: () => ['dev', 'users'],
+          queryOptions: () => ({ queryKey: ['dev', 'users'], queryFn: () => [] }),
+        },
+        login: { mutationOptions: () => ({}) },
+      },
+    },
+  }
+})
+
 describe('dev login picker', () => {
   it('shows loading and empty states until an account is available', () => {
     const client = new QueryClient()
     expect(renderPicker(client)).toContain('Loading local accounts…')
 
-    client.setQueryData(['dev-login', 'users'], [])
+    client.setQueryData(orpc.dev.users.queryKey(), [])
     const html = renderPicker(client)
     expect(html).toContain('No accounts available')
     expect(html).toContain('disabled')
@@ -24,13 +39,10 @@ describe('dev login picker', () => {
 
   it('selects the first loaded account', () => {
     const client = new QueryClient()
-    client.setQueryData(
-      ['dev-login', 'users'],
-      [
-        { id: 'first', name: 'First User', email: 'first@example.test' },
-        { id: 'second', name: 'Second User', email: 'second@example.test' },
-      ],
-    )
+    client.setQueryData(orpc.dev.users.queryKey(), [
+      { id: 'first', name: 'First User', email: 'first@example.test' },
+      { id: 'second', name: 'Second User', email: 'second@example.test' },
+    ])
     const html = renderPicker(client)
     expect(html).toContain('First User (first@example.test)')
     expect(html).toContain('role="combobox"')
@@ -42,7 +54,7 @@ describe('dev login picker', () => {
     })
     await expect(
       client.query({
-        queryKey: ['dev-login', 'users'],
+        queryKey: orpc.dev.users.queryKey(),
         queryFn: async () => {
           throw new Error('Unavailable')
         },

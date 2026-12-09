@@ -24,8 +24,8 @@ animated GIFs are served as originals.
 
 On the development sign-in page, use **Quick login as** to sign in as an
 existing account. It is available only from localhost and does not create a
-helper account. The picker and endpoint implementation are excluded from builds.
-Development-only modules use the `.dev.ts` or `.dev.tsx` suffix, export a default
+helper account. The picker and its `dev.*` oRPC procedures are excluded from builds.
+Development-only modules use the `.dev.ts`, `.dev.tsx` or `.dev.rpc.ts` suffix, export a default
 value, and must be used behind an `import.meta.env.PICSAIL_DEV` guard. The
 guard is false for every build, including builds using development settings.
 Earlier versions may have created `dev-admin@example.test` with a known

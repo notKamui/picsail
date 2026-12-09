@@ -26,7 +26,7 @@ export function devOnlyPlugin(): Plugin {
         !isAbsolute(sourcePath) &&
         sourcePath !== '..' &&
         !sourcePath.startsWith(`..${sep}`) &&
-        /\.dev\.tsx?$/.test(file)
+        /\.dev(?:\.rpc)?\.tsx?$/.test(file)
       ) {
         return 'export default undefined'
       }
