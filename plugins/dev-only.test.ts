@@ -4,6 +4,17 @@ import { join } from 'node:path'
 import { build, createServer } from 'vite'
 import { expect, it } from 'vite-plus/test'
 import { devOnlyPlugin } from './dev-only'
+import { orpcRouterPlugin } from './orpc-router'
+
+function routerPlugins() {
+  return [
+    orpcRouterPlugin({
+      proceduresDir: 'src/server',
+      outputFile: 'src/server/orpc/router.gen.ts',
+    }),
+    devOnlyPlugin(),
+  ]
+}
 
 it('keeps marked modules in development and strips them from client and server builds', async () => {
   const root = await mkdtemp(join(tmpdir(), 'picsail-dev-only-'))
@@ -23,6 +34,7 @@ it('keeps marked modules in development and strips them from client and server b
       server: { middlewareMode: true },
       plugins: [devOnlyPlugin()],
     })
+
     try {
       const feature: Record<string, unknown> = await server.ssrLoadModule('/src/feature.dev.ts')
       expect(feature.default).toBe('development-only-secret')
@@ -53,6 +65,67 @@ it('keeps marked modules in development and strips them from client and server b
       expect(code.join('\n')).not.toContain('dev-branch')
       expect(code.join('\n')).toContain('dependency-still-present')
       expect(code.join('\n')).toContain('safe-branch')
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+it('excludes generated development routes and their implementation from builds', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'picsail-dev-router-'))
+  try {
+    await mkdir(join(root, 'src', 'server', 'dev'), { recursive: true })
+    await mkdir(join(root, 'src', 'server', 'files'))
+    await writeFile(
+      join(root, 'src', 'server', 'dev', 'login.dev.rpc.ts'),
+      "if (globalThis.devProcedureMarker) console.log('development-route-implementation'); export default 'dev-login'",
+    )
+    await writeFile(
+      join(root, 'src', 'server', 'files', 'list.rpc.ts'),
+      "export default 'public-files-list'",
+    )
+    const routerPath = join(root, 'src', 'server', 'orpc', 'router.gen.ts')
+    const server = await createServer({
+      configFile: false,
+      root,
+      logLevel: 'silent',
+      server: { middlewareMode: true },
+      plugins: routerPlugins(),
+    })
+    try {
+      const { router } = await server.ssrLoadModule('/src/server/orpc/router.gen.ts')
+      expect(router).toEqual({ dev: { login: 'dev-login' }, files: { list: 'public-files-list' } })
+    } finally {
+      await server.close()
+    }
+
+    for (const ssr of [false, true]) {
+      for (const mode of ['production', 'development']) {
+        const result = await build({
+          configFile: false,
+          root,
+          mode,
+          logLevel: 'silent',
+          plugins: routerPlugins(),
+          build: {
+            write: false,
+            ssr,
+            lib: { entry: routerPath, formats: ['es'] },
+          },
+        })
+        const outputs = Array.isArray(result) ? result : [result]
+        const code = outputs.flatMap((output) => {
+          if (!('output' in output)) throw new Error('Unexpected build watcher')
+          return output.output.flatMap((item) => (item.type === 'chunk' ? [item.code] : []))
+        })
+        expect(code).toHaveLength(1)
+        expect(code[0]).not.toContain('development-route-implementation')
+        expect(code[0]).not.toContain('dev-login')
+
+        const url = `data:text/javascript;base64,${Buffer.from(code[0]).toString('base64')}`
+        const { router } = await import(/* @vite-ignore */ url)
+        expect(router).toEqual({ files: { list: 'public-files-list' } })
+      }
     }
   } finally {
     await rm(root, { recursive: true, force: true })
