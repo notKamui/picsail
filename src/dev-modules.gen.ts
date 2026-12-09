@@ -38,6 +38,7 @@ export type DevModules = {
   '/src/lib/orpc.client.ts': typeof import('./lib/orpc.client')
   '/src/lib/orpc.server.ts': typeof import('./lib/orpc.server')
   '/src/lib/orpc.ts': typeof import('./lib/orpc')
+  '/src/lib/preload-query.ts': typeof import('./lib/preload-query')
   '/src/lib/public-file-url.ts': typeof import('./lib/public-file-url')
   '/src/lib/session-query.ts': typeof import('./lib/session-query')
   '/src/lib/try.ts': typeof import('./lib/try')

@@ -1,15 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { UploadWorkspace } from '@/components/upload-workspace'
 import { personalFilesQueryOptions } from '@/lib/file-list-query'
-import { tryAsync } from '@/lib/try'
+import { preloadQuery } from '@/lib/preload-query'
 
 export const Route = createFileRoute('/_workspace/files/')({
   head: () => ({ meta: [{ title: 'My files · Picsail' }] }),
   loader: async ({ context }) => {
-    const [error] = await tryAsync(
+    await preloadQuery(
       context.queryClient.query(personalFilesQueryOptions(context.user.id, 1)),
+      'Could not preload personal files:',
     )
-    if (error) console.error('Could not preload personal files:', error)
   },
   component: Home,
 })

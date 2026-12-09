@@ -13,6 +13,7 @@ import {
 import { adminFilesQueryOptions, DEFAULT_FILE_PAGE_SIZE } from '@/lib/file-list-query'
 import { formatDateLong, formatNumber } from '@/lib/format'
 import { orpc } from '@/lib/orpc'
+import { preloadQuery } from '@/lib/preload-query'
 import { currentUserQueryOptions } from '@/lib/session-query'
 import { tryAsync } from '@/lib/try'
 
@@ -20,13 +21,13 @@ export const Route = createFileRoute('/_workspace/admin/')({
   head: () => ({ meta: [{ title: 'Admin files · Picsail' }] }),
   loader: async ({ context }) => {
     if (!context.user.isAdmin) return
-    const [error] = await tryAsync(
+    await preloadQuery(
       context.queryClient.query({
         ...adminFilesQueryOptions(context.user.id, 1, DEFAULT_FILE_PAGE_SIZE),
         staleTime: 0,
       }),
+      'Could not preload admin files:',
     )
-    if (error) console.error('Could not preload admin files:', error)
   },
   component: AdminPage,
 })

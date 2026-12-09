@@ -49,3 +49,8 @@ export function normalizeFetchRequest(request: Request) {
 
   return new Request(request.url, init)
 }
+
+export function logRequestError(error: unknown, signal: AbortSignal | undefined) {
+  if (signal?.aborted && error instanceof Error && error.name === 'AbortError') return
+  console.error(error)
+}
