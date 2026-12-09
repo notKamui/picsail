@@ -45,19 +45,31 @@ export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
       : (users.data?.[0]?.id ?? '')
 
   return (
-    <div className="w-full space-y-3">
-      <label className="block text-sm font-medium" htmlFor="dev-login-user">
-        Quick login as
-      </label>
+    <div className="w-full space-y-3 border-t border-border pt-4">
+      <p className="text-xs font-medium text-muted-foreground">Development only</p>
       {users.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          Could not load local accounts.
-        </p>
+        <>
+          <p role="alert" className="text-sm text-destructive">
+            Could not load local accounts.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full md:h-10"
+            disabled={users.isFetching}
+            onClick={() => void users.refetch()}
+          >
+            {users.isFetching ? 'Loading…' : 'Try again'}
+          </Button>
+        </>
       ) : (
         <>
+          <label className="block text-sm font-medium" htmlFor="dev-login-user">
+            Quick login as
+          </label>
           <select
             id="dev-login-user"
-            className="h-10 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 md:text-sm"
+            className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 md:h-10 md:text-sm"
             value={selectedUserId}
             disabled={!users.data?.length || login.isPending}
             onChange={(event) => setSelectedId(event.currentTarget.value)}
@@ -76,11 +88,11 @@ export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="h-11 w-full md:h-10"
             disabled={!selectedUserId || login.isPending}
             onClick={() => login.mutate(selectedUserId)}
           >
-            {login.isPending ? 'Signing in…' : 'Sign in'}
+            {login.isPending ? 'Signing in…' : 'Quick sign in'}
           </Button>
           {login.isError ? (
             <p role="alert" className="text-sm text-destructive">

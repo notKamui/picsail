@@ -80,7 +80,7 @@ function SignInPage() {
           </CardTitle>
           <CardDescription>Use the email and password for your account.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="[&_input]:h-11 md:[&_input]:h-10">
           <form
             id="sign-in-form"
             method="post"
@@ -117,7 +117,12 @@ function SignInPage() {
         <CardFooter className="flex flex-col gap-3">
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <Button type="submit" form="sign-in-form" className="w-full" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                form="sign-in-form"
+                className="h-11 w-full md:h-10"
+                disabled={isSubmitting}
+              >
                 {isSubmitting ? 'Signing in…' : 'Sign in'}
               </Button>
             )}
@@ -134,7 +139,7 @@ function SignInPage() {
               />
             </Suspense>
           ) : null}
-          <Button variant="link" asChild className="w-full justify-center px-0">
+          <Button variant="link" asChild className="h-11 w-full justify-center px-0 md:h-10">
             <Link to="/sign-up" search={{ redirect: returnTo }}>
               Need an account? Create one
             </Link>
