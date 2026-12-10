@@ -3,12 +3,17 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createServer, resolveConfig } from 'vite'
-import { afterEach, expect, expectTypeOf, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vite-plus/test'
 import type { DevModules } from '../src/dev-modules.gen'
 import { createDevStartupPlugin } from './dev-server-start'
 
+beforeEach(() => {
+  vi.spyOn(console, 'info').mockImplementation(() => {})
+})
+
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 it('loads source modules with types tied to their paths', async () => {
@@ -68,7 +73,7 @@ it('does not initialize during tests or builds', async () => {
 })
 
 it('logs when the final dev server is cleaned up', async () => {
-  const cleanupLog = vi.spyOn(console, 'info').mockImplementation(() => {})
+  const cleanupLog = vi.mocked(console.info)
   const server = await createServer({
     configFile: false,
     logLevel: 'silent',
@@ -76,12 +81,8 @@ it('logs when the final dev server is cleaned up', async () => {
     plugins: [createDevStartupPlugin('cleanup-test', async () => {})()],
   })
 
-  try {
-    await server.close()
-    expect(cleanupLog).toHaveBeenCalledWith('[cleanup-test] Cleanup complete.')
-  } finally {
-    cleanupLog.mockRestore()
-  }
+  await server.close()
+  expect(cleanupLog).toHaveBeenCalledWith('[cleanup-test] Cleanup complete.')
 })
 
 it('runs startup steps again only after a fully stopped server is started', async () => {

@@ -63,7 +63,7 @@ it('keeps marked modules in development and strips them from client and server b
       const result = await build({
         configFile: false,
         root,
-        logLevel: 'info',
+        logLevel: 'silent',
         customLogger: logger,
         plugins: [devOnlyPlugin()],
         define: { 'import.meta.env.DEV': true },

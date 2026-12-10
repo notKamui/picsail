@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { createServer, type Plugin } from 'vite'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { migrateDatabasePlugin } from './migrate-database'
 
 const migrateDatabase = vi.hoisted(() => vi.fn())
@@ -16,8 +16,13 @@ const fakeEnv: Plugin = {
   },
 }
 
+beforeEach(() => {
+  vi.spyOn(console, 'info').mockImplementation(() => {})
+})
+
 afterEach(() => {
   vi.resetAllMocks()
+  vi.restoreAllMocks()
 })
 
 describe('development database migrations', () => {
