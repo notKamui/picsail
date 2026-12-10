@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { build, createServer, type ViteDevServer } from 'vite'
-import { expect, it } from 'vite-plus/test'
+import { build, createLogger, createServer, type ViteDevServer } from 'vite'
+import { expect, it, vi } from 'vite-plus/test'
 import * as z from 'zod'
 import { devOnlyPlugin } from './dev-only'
 import { orpcRouterPlugin } from './orpc-router'
@@ -58,10 +58,13 @@ it('keeps marked modules in development and strips them from client and server b
     }
 
     for (const ssr of [false, true]) {
+      const logger = createLogger('info')
+      const info = vi.spyOn(logger, 'info').mockImplementation(() => {})
       const result = await build({
         configFile: false,
         root,
-        logLevel: 'silent',
+        logLevel: 'info',
+        customLogger: logger,
         plugins: [devOnlyPlugin()],
         define: { 'import.meta.env.DEV': true },
         build: {
@@ -79,6 +82,21 @@ it('keeps marked modules in development and strips them from client and server b
       expect(code.join('\n')).not.toContain('dev-branch')
       expect(code.join('\n')).toContain('dependency-still-present')
       expect(code.join('\n')).toContain('safe-branch')
+      const environment = ssr ? 'ssr' : 'client'
+      expect(info.mock.calls.filter(([message]) => message.includes('command: build'))).toEqual([
+        [
+          `[dev-only] (${environment}) import.meta.env.PICSAIL_DEV is false (command: build, mode: production)`,
+        ],
+      ])
+      expect(info).toHaveBeenCalledWith(
+        `[dev-only] (${environment}) Replaced module: ${join('src', 'feature.dev.ts')}`,
+      )
+      expect(info).toHaveBeenCalledWith(
+        `[dev-only] (${environment}) Resolved import.meta.env.PICSAIL_DEV to false in: entry.ts`,
+      )
+      expect(info).toHaveBeenCalledWith(
+        `[dev-only] (${environment}) Summary: replaced 1 development-only module, resolved 1 guard`,
+      )
     }
   } finally {
     await rm(root, { recursive: true, force: true })
