@@ -55,7 +55,10 @@ export function createDevStartupPlugin(
       closeServer() {
         if (!state || !entry) return
         entry.servers--
-        if (entry.servers === 0) delete state[name]
+        if (entry.servers === 0) {
+          delete state[name]
+          console.info(`[${name}] Cleanup complete.`)
+        }
       },
     }
   }

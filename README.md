@@ -22,6 +22,15 @@ animated GIFs are served as originals.
    starting. Vite's internal restarts do not repeat initialization; stop and
    start `vp dev` again to run it after changing the database or S3 settings.
 
+On the development sign-in page, use **Quick login as** to sign in as an
+existing account. It is available only from localhost and does not create a
+helper account. The picker and its `dev.*` oRPC procedures are excluded from builds.
+Development-only modules use the `.dev.ts`, `.dev.tsx` or `.dev.rpc.ts` suffix, export a default
+value, and must be used behind an `import.meta.env.PICSAIL_DEV` guard. The
+guard is false for every build, including builds using development settings.
+Earlier versions may have created `dev-admin@example.test` with a known
+password. If that account exists, verify its ownership and remove or secure it.
+
 Uploads require an account. RustFS stores originals and cached variants; the
 bucket and cache expiration policy are initialized by the application.
 `MAX_UPLOAD_BYTES` and the `IMAGE_CACHE_*` environment variables control the

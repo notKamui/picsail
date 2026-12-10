@@ -1,5 +1,5 @@
 import { createServer, type Plugin } from 'vite'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { ensureBucketPlugin } from './ensure-bucket'
 
 const fakeStorage: Plugin = {
@@ -18,6 +18,10 @@ afterEach(() => {
 })
 
 describe('development bucket initialization', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+  })
+
   it('waits for the bucket before the development server is ready', async () => {
     let canFinish = false
     const ensureBucket = vi.fn(async () => {

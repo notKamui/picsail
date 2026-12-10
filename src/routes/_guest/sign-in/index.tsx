@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import * as z from 'zod'
 import { AuthField } from '@/components/auth-field'
 import { AuthPageLayout } from '@/components/auth-page-layout'
@@ -20,6 +20,10 @@ import { authClient } from '@/lib/auth-client'
 import { safeAuthRedirect } from '@/lib/auth-redirect'
 import { currentUserQueryOptions } from '@/lib/session-query'
 import { tryAsync } from '@/lib/try'
+
+const DevLoginPicker = import.meta.env.PICSAIL_DEV
+  ? lazy(() => import('@/components/dev-login-picker.dev'))
+  : null
 
 const signInSchema = z.object({
   email: z.email('Enter a valid email'),
@@ -41,6 +45,13 @@ function SignInPage() {
   const { redirect } = Route.useSearch()
   const returnTo = safeAuthRedirect(redirect)
   const [authError, setAuthError] = useState<string | null>(null)
+
+  async function completeSignIn() {
+    await queryClient.invalidateQueries({ queryKey: currentUserQueryOptions().queryKey })
+    await navigate({ href: returnTo })
+    await router.invalidate()
+  }
+
   const form = useForm({
     defaultValues: {
       email: '',
@@ -60,9 +71,7 @@ function SignInPage() {
         setAuthError(result.error.message ?? 'Could not sign in')
         return
       }
-      await queryClient.invalidateQueries({ queryKey: currentUserQueryOptions().queryKey })
-      await navigate({ href: returnTo })
-      await router.invalidate()
+      await completeSignIn()
     },
   })
 
@@ -76,7 +85,7 @@ function SignInPage() {
           </CardTitle>
           <CardDescription>Use the email and password for your account.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="[&_input]:h-11 md:[&_input]:h-10">
           <form
             id="sign-in-form"
             method="post"
@@ -113,12 +122,22 @@ function SignInPage() {
         <CardFooter className="flex flex-col gap-3">
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <Button type="submit" form="sign-in-form" className="w-full" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                form="sign-in-form"
+                className="h-11 w-full md:h-10"
+                disabled={isSubmitting}
+              >
                 {isSubmitting ? 'Signing in…' : 'Sign in'}
               </Button>
             )}
           </form.Subscribe>
-          <Button variant="link" asChild className="w-full justify-center px-0">
+          {DevLoginPicker ? (
+            <Suspense fallback={null}>
+              <DevLoginPicker onLogin={completeSignIn} />
+            </Suspense>
+          ) : null}
+          <Button variant="link" asChild className="h-11 w-full justify-center px-0 md:h-10">
             <Link to="/sign-up" search={{ redirect: returnTo }}>
               Need an account? Create one
             </Link>

@@ -6,6 +6,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { env } from '@/lib/env/server'
 import { db } from '@/server/db'
 import * as authSchema from '@/server/db/schema/auth'
+import devSession from './dev-session.dev'
 
 export const auth = createServerOnlyFn(() =>
   betterAuth({
@@ -17,7 +18,11 @@ export const auth = createServerOnlyFn(() =>
     emailAndPassword: {
       enabled: true,
     },
-    plugins: [admin(), tanstackStartCookies()],
+    plugins: [
+      admin(),
+      tanstackStartCookies(),
+      ...(import.meta.env.PICSAIL_DEV ? [devSession()] : []),
+    ],
     advanced: {
       database: {
         joins: true,

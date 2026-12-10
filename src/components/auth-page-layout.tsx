@@ -5,7 +5,10 @@ export function AuthPageLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-svh bg-background">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-        <Link to="/" className="font-serif text-2xl font-semibold tracking-tight">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center rounded-sm font-serif text-2xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
           Picsail<span className="text-muted-foreground">.</span>
         </Link>
         <Link

@@ -3,11 +3,53 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createServer, resolveConfig } from 'vite'
-import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vite-plus/test'
+import type { DevModules } from '../src/dev-modules.gen'
 import { createDevStartupPlugin } from './dev-server-start'
+
+beforeEach(() => {
+  vi.spyOn(console, 'info').mockImplementation(() => {})
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('loads source modules with types tied to their paths', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'picsail-vite-loader-'))
+  const loaded = vi.fn()
+  const server = await createServer({
+    configFile: false,
+    cacheDir,
+    mode: 'development',
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+    plugins: [
+      {
+        name: 'fake-env',
+        enforce: 'pre',
+        load(id) {
+          if (id.replaceAll('\\', '/').endsWith('/src/lib/env/server.ts')) {
+            return "export const env = { BASE_URL: 'http://localhost:3000' }"
+          }
+        },
+      },
+      createDevStartupPlugin('loader-test', async ({ loadModule }) => {
+        const module = await loadModule('/src/lib/env/server.ts')
+        expectTypeOf(module).toEqualTypeOf<DevModules['/src/lib/env/server.ts']>()
+        expectTypeOf<'/src/lib/env/missing.ts'>().not.toExtend<Parameters<typeof loadModule>[0]>()
+        expect(module.env.BASE_URL).toBe('http://localhost:3000')
+        loaded()
+      })(),
+    ],
+  })
+  try {
+    expect(loaded).toHaveBeenCalledOnce()
+  } finally {
+    await server.close()
+    await rm(cacheDir, { recursive: true, force: true })
+  }
 })
 
 it('does not initialize during tests or builds', async () => {
@@ -28,6 +70,19 @@ it('does not initialize during tests or builds', async () => {
   )
   expect(buildConfig.plugins.some(({ name }) => name === 'picsail-test')).toBe(false)
   expect(initialize).not.toHaveBeenCalled()
+})
+
+it('logs when the final dev server is cleaned up', async () => {
+  const cleanupLog = vi.mocked(console.info)
+  const server = await createServer({
+    configFile: false,
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+    plugins: [createDevStartupPlugin('cleanup-test', async () => {})()],
+  })
+
+  await server.close()
+  expect(cleanupLog).toHaveBeenCalledWith('[cleanup-test] Cleanup complete.')
 })
 
 it('runs startup steps again only after a fully stopped server is started', async () => {

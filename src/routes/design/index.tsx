@@ -20,6 +20,13 @@ import {
   FieldSeparator,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import {
   Sidebar,
@@ -167,6 +174,23 @@ function DesignPage() {
                   <FieldLabel htmlFor="design-name">Name</FieldLabel>
                   <Input id="design-name" placeholder="harbor.jpg" />
                   <FieldDescription>Shown next to the public URL.</FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="design-format">Image format</FieldLabel>
+                  <Select>
+                    <SelectTrigger id="design-format" className="w-full">
+                      <SelectValue placeholder="Choose a format" />
+                    </SelectTrigger>
+                    <SelectContent className={dark ? 'dark' : undefined}>
+                      <SelectItem value="jpeg">JPEG</SelectItem>
+                      <SelectItem value="png">PNG</SelectItem>
+                      <SelectItem value="webp">WebP</SelectItem>
+                      <SelectItem value="gif" disabled>
+                        GIF (unavailable)
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FieldDescription>Select an image format.</FieldDescription>
                 </Field>
                 <Field data-invalid>
                   <FieldLabel htmlFor="design-email">Email</FieldLabel>
