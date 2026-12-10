@@ -67,6 +67,23 @@ it('does not initialize during tests or builds', async () => {
   expect(initialize).not.toHaveBeenCalled()
 })
 
+it('logs when the final dev server is cleaned up', async () => {
+  const cleanupLog = vi.spyOn(console, 'info').mockImplementation(() => {})
+  const server = await createServer({
+    configFile: false,
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+    plugins: [createDevStartupPlugin('cleanup-test', async () => {})()],
+  })
+
+  try {
+    await server.close()
+    expect(cleanupLog).toHaveBeenCalledWith('[cleanup-test] Cleanup complete.')
+  } finally {
+    cleanupLog.mockRestore()
+  }
+})
+
 it('runs startup steps again only after a fully stopped server is started', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'picsail-vite-start-'))
   const configFile = join(directory, 'vite.config.ts')

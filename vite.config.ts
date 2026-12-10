@@ -24,14 +24,14 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     devtools(),
-    tailwindcss(),
-    orpcRouterPlugin({ proceduresDir: 'src/server', outputFile: 'src/server/orpc/router.gen.ts' }),
-    tanstackStart(),
-    react({ compiler: true }),
     devOnlyPlugin(),
     devModulesPlugin({ sourceDir: 'src', outputFile: 'src/dev-modules.gen.ts' }),
     migrateDatabasePlugin(),
     ensureBucketPlugin(),
+    tailwindcss(),
+    orpcRouterPlugin({ proceduresDir: 'src/server', outputFile: 'src/server/orpc/router.gen.ts' }),
+    tanstackStart(),
+    react({ compiler: true }),
     buildServeEntrypoint(),
   ]),
   run: {
