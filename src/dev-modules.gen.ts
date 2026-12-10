@@ -31,6 +31,7 @@ export type DevModules = {
   '/src/lib/auth-client.ts': typeof import('./lib/auth-client')
   '/src/lib/auth-redirect.ts': typeof import('./lib/auth-redirect')
   '/src/lib/copy-link.ts': typeof import('./lib/copy-link')
+  '/src/lib/dev-login-query.dev.ts': typeof import('./lib/dev-login-query.dev')
   '/src/lib/env/server.ts': typeof import('./lib/env/server')
   '/src/lib/file-list-query.ts': typeof import('./lib/file-list-query')
   '/src/lib/form-errors.ts': typeof import('./lib/form-errors')

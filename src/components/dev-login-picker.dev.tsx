@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { orpc } from '@/lib/orpc'
+import { devLoginMutationOptions, devUsersQueryOptions } from '@/lib/dev-login-query.dev'
 
 type DevLoginPickerProps = {
   onLogin: () => Promise<void>
@@ -16,16 +16,8 @@ type DevLoginPickerProps = {
 
 export default function DevLoginPicker({ onLogin }: DevLoginPickerProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const users = useQuery({
-    ...orpc.dev.users.queryOptions(),
-    staleTime: 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-  })
-  const login = useMutation({
-    ...orpc.dev.login.mutationOptions(),
-    onSuccess: onLogin,
-  })
+  const users = useQuery(devUsersQueryOptions())
+  const login = useMutation({ ...devLoginMutationOptions(), onSuccess: onLogin })
   const selectedUser = users.data?.find((user) => user.id === selectedId) ?? users.data?.[0]
   const selectedUserId = selectedUser?.id ?? ''
 
