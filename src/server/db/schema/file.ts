@@ -1,4 +1,4 @@
-import { relations } from 'drizzle-orm'
+import { defineRelationsPart } from 'drizzle-orm'
 import { bigint, index, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core'
 import { user } from '@/server/db/schema/auth'
 
@@ -43,25 +43,31 @@ export const imageVariantCache = pgTable(
   (table) => [index('image_variant_cache_created_at_idx').on(table.createdAt)],
 )
 
-export const blobRelations = relations(blob, ({ many }) => ({
-  files: many(file),
-  variants: many(imageVariantCache),
-}))
-
-export const fileRelations = relations(file, ({ one }) => ({
-  owner: one(user, {
-    fields: [file.ownerId],
-    references: [user.id],
-  }),
-  blob: one(blob, {
-    fields: [file.blobSha256],
-    references: [blob.sha256],
-  }),
-}))
-
-export const imageVariantCacheRelations = relations(imageVariantCache, ({ one }) => ({
-  blob: one(blob, {
-    fields: [imageVariantCache.blobSha256],
-    references: [blob.sha256],
-  }),
+export const fileRelations = defineRelationsPart({ user, blob, file, imageVariantCache }, (r) => ({
+  blob: {
+    files: r.many.file({
+      from: r.blob.sha256,
+      to: r.file.blobSha256,
+    }),
+    variants: r.many.imageVariantCache({
+      from: r.blob.sha256,
+      to: r.imageVariantCache.blobSha256,
+    }),
+  },
+  file: {
+    owner: r.one.user({
+      from: r.file.ownerId,
+      to: r.user.id,
+    }),
+    blob: r.one.blob({
+      from: r.file.blobSha256,
+      to: r.blob.sha256,
+    }),
+  },
+  imageVariantCache: {
+    blob: r.one.blob({
+      from: r.imageVariantCache.blobSha256,
+      to: r.blob.sha256,
+    }),
+  },
 }))

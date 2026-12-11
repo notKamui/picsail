@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "95c615a0-9220-461f-b412-a723c1924788",
+  "prevIds": [
+    "d09210a3-869f-4298-bc7e-388ed3eb64d1"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "file",
+        "delete_code"
+      ],
+      "writes": [
+        "s|col|public.file.delete_code",
+        "n|col|public.file.delete_code",
+        "e|col|public.file.delete_code"
+      ],
+      "reads": [
+        "n|tbl|public.file",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"file\",\"delete_code\"]"
+    }
+  ]
+}

@@ -68,7 +68,6 @@ export type DevModules = {
   '/src/server/auth/session.ts': typeof import('./server/auth/session')
   '/src/server/db/index.ts': typeof import('./server/db/index')
   '/src/server/db/migrate.ts': typeof import('./server/db/migrate')
-  '/src/server/db/schema.ts': typeof import('./server/db/schema')
   '/src/server/db/schema/auth.ts': typeof import('./server/db/schema/auth')
   '/src/server/db/schema/file.ts': typeof import('./server/db/schema/file')
   '/src/server/db/utils.ts': typeof import('./server/db/utils')

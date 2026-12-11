@@ -1,4 +1,4 @@
-import { count, eq, getTableColumns, type InferSelectModel, type SQL } from 'drizzle-orm'
+import { count, eq, getColumns, type InferSelectModel, type SQL } from 'drizzle-orm'
 import type { AnyPgTable, PgColumn } from 'drizzle-orm/pg-core'
 import { db } from '@/server/db'
 
@@ -60,7 +60,7 @@ export async function paginated<
   page: number
   totalPages: number
 }> {
-  const idColumn = getTableColumns(options.table).id
+  const idColumn = getColumns(options.table).id
   const table = options.table as AnyPgTable
   const orderBy = Array.isArray(options.orderBy) ? options.orderBy : [options.orderBy]
   const size = Math.min(
