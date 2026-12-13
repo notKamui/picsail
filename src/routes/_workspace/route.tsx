@@ -3,6 +3,7 @@ import { createFileRoute, Outlet, redirect, useMatchRoute, useRouter } from '@ta
 import { useEffect } from 'react'
 import { SidebarInset, SidebarProvider, useSidebarPreference } from '@/components/ui/sidebar'
 import { currentUserQueryOptions } from '@/lib/session-query'
+import { useWorkspaceSignOut } from './-use-workspace-sign-out'
 import { WorkspaceHeader } from './-workspace-header'
 import { WorkspaceSidebar } from './-workspace-sidebar'
 
@@ -52,12 +53,13 @@ function AuthenticatedWorkspace({
       ? 'upload'
       : 'files'
   const { open, setOpen } = useSidebarPreference()
+  const account = useWorkspaceSignOut()
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <WorkspaceSidebar active={active} isAdmin={user.isAdmin} />
+      <WorkspaceSidebar active={active} isAdmin={user.isAdmin} user={user} account={account} />
       <SidebarInset className="min-w-0">
-        <WorkspaceHeader user={user} active={active} />
+        <WorkspaceHeader active={active} signOutError={account.signOutError} />
         <main className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-10">
           <Outlet />
         </main>

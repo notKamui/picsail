@@ -10,13 +10,19 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import type { useWorkspaceSignOut } from './-use-workspace-sign-out'
+import { WorkspaceAccountMenu } from './-workspace-account-menu'
 
 export function WorkspaceSidebar({
   active,
   isAdmin,
+  user,
+  account,
 }: {
   active: 'files' | 'upload' | 'admin'
   isAdmin: boolean
+  user: { name: string; email: string }
+  account: ReturnType<typeof useWorkspaceSignOut>
 }) {
   const { setOpenMobile } = useSidebar()
   return (
@@ -93,11 +99,9 @@ export function WorkspaceSidebar({
           </SidebarMenu>
         </nav>
       </SidebarContent>
-      <SidebarFooter className="overflow-hidden border-t border-sidebar-border p-4">
-        <p className="w-48 text-sm leading-6 text-muted-foreground transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none">
-          A home for the images you share.
-        </p>
-        <p className="w-48 text-xs text-muted-foreground transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none">
+      <SidebarFooter className="border-t border-sidebar-border">
+        <WorkspaceAccountMenu user={user} account={account} />
+        <p className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           v{import.meta.env.PICSAIL_VERSION}
         </p>
       </SidebarFooter>

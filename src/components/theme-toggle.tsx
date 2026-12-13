@@ -1,12 +1,10 @@
 import { Moon, Sun } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
-import { isDarkTheme, setDarkTheme, subscribeToTheme } from '@/lib/theme'
-
-const getServerSnapshot = () => false
+import { useDarkTheme } from '@/hooks/use-dark-theme'
+import { isDarkTheme, setDarkTheme } from '@/lib/theme'
 
 export function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribeToTheme, isDarkTheme, getServerSnapshot)
+  const dark = useDarkTheme()
 
   return (
     <Button

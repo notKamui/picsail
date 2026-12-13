@@ -10,11 +10,20 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
+vi.mock('./-workspace-account-menu', () => ({
+  WorkspaceAccountMenu: () => null,
+}))
+
 describe('WorkspaceSidebar', () => {
   it('renders the injected package version', () => {
     const html = renderToStaticMarkup(
       <SidebarProvider>
-        <WorkspaceSidebar active="files" isAdmin={false} />
+        <WorkspaceSidebar
+          active="files"
+          isAdmin={false}
+          user={{ name: 'User', email: 'u@x.test' }}
+          account={{ signOut: async () => {}, signOutError: null, signingOut: false }}
+        />
       </SidebarProvider>,
     )
     expect(html).toContain(`>v${pkg.version}</p>`)
