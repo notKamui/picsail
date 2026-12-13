@@ -42,7 +42,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^1.0.0-rc.6",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.91.0",
     "postgres": "^4.3.0",
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
