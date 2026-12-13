@@ -1,0 +1,22 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { SidebarProvider } from '@/components/ui/sidebar'
+import pkg from '../../../package.json' with { type: 'json' }
+import { WorkspaceSidebar } from './-workspace-sidebar'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+
+describe('WorkspaceSidebar', () => {
+  it('renders the injected package version', () => {
+    const html = renderToStaticMarkup(
+      <SidebarProvider>
+        <WorkspaceSidebar active="files" isAdmin={false} />
+      </SidebarProvider>,
+    )
+    expect(html).toContain(`>v${pkg.version}</p>`)
+  })
+})

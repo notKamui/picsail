@@ -10,6 +10,7 @@ animated GIFs are served as originals.
 
 The light/dark toggle follows the system theme until a preference is selected.
 The selection is saved in a browser cookie and shared across tabs.
+The application version comes from `package.json` and is shown in the workspace sidebar.
 
 ## Local development
 

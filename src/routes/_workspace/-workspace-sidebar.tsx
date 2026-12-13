@@ -97,6 +97,9 @@ export function WorkspaceSidebar({
         <p className="w-48 text-sm leading-6 text-muted-foreground transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none">
           A home for the images you share.
         </p>
+        <p className="w-48 text-xs text-muted-foreground transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none">
+          v{import.meta.env.PICSAIL_VERSION}
+        </p>
       </SidebarFooter>
     </Sidebar>
   )

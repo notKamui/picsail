@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, lazyPlugins } from 'vite-plus'
 import fmt from './oxfmt.config.ts'
 import lint from './oxlint.config.ts'
+import pkg from './package.json' with { type: 'json' }
 import { buildServeEntrypoint } from './plugins/build-serve-entrypoint.ts'
 import { devModulesPlugin } from './plugins/dev-modules.ts'
 import { devOnlyPlugin } from './plugins/dev-only.ts'
@@ -13,6 +14,7 @@ import { migrateDatabasePlugin } from './plugins/migrate-database.ts'
 import { orpcRouterPlugin } from './plugins/orpc-router.ts'
 
 const config = defineConfig({
+  define: { 'import.meta.env.PICSAIL_VERSION': JSON.stringify(pkg.version) },
   server: {
     port: 3000,
   },
