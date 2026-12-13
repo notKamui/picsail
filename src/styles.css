@@ -19,7 +19,7 @@ code {
 }
 
 .landing-art {
-  background: oklch(0.91 0.035 208);
+  background: var(--brand-accent);
 }
 
 .landing-art-orbit {
@@ -52,6 +52,7 @@ code {
 
 :root {
   color-scheme: light;
+  --brand-accent: #9cc8c7;
   --background: oklch(0.985 0.004 95);
   --foreground: oklch(0.22 0.015 260);
   --card: oklch(1 0 0);
@@ -147,6 +148,7 @@ code {
 @theme inline {
   --font-sans: Biryani, ui-sans-serif, system-ui, sans-serif;
   --font-serif: Eczar, ui-serif, Georgia, serif;
+  --color-brand-accent: var(--brand-accent);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

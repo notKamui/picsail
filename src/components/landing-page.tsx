@@ -29,7 +29,7 @@ export function LandingPage() {
     <div className="min-h-svh bg-background">
       <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <Link to="/" className="font-serif text-2xl font-semibold tracking-tight">
-          Picsail<span className="text-muted-foreground">.</span>
+          Picsail<span className="text-brand-accent">.</span>
         </Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
@@ -123,7 +123,9 @@ export function LandingPage() {
         </section>
       </main>
       <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted-foreground sm:px-8">
-        <span className="font-serif text-lg font-semibold text-foreground">Picsail.</span>
+        <span className="font-serif text-lg font-semibold text-foreground">
+          Picsail<span className="text-brand-accent">.</span>
+        </span>
         <span>Self-hosted image sharing.</span>
       </footer>
     </div>

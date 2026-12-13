@@ -32,7 +32,7 @@ export function WorkspaceSidebar({
           <span className="inline-block max-w-24 overflow-hidden opacity-100 transition-[max-width,opacity] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none">
             icsail
           </span>
-          <span>.</span>
+          <span className="text-brand-accent">.</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

@@ -10,7 +10,7 @@ export function AuthPageLayout({ children }: { children: React.ReactNode }) {
           to="/"
           className="inline-flex min-h-11 items-center rounded-sm font-serif text-2xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          Picsail<span className="text-muted-foreground">.</span>
+          Picsail<span className="text-brand-accent">.</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
