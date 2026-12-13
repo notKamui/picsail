@@ -1,44 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-
-const COOKIE_CHANGE_EVENT = 'picsail:cookie-change'
-const COOKIE_SYNC_KEY = 'picsail:cookie-sync'
-
-type CookieOptions = {
-  maxAge?: number
-  path?: string
-  sameSite?: 'Strict' | 'Lax' | 'None'
-  secure?: boolean
-}
-
-export function readCookie(cookies: string, name: string) {
-  const prefix = `${encodeURIComponent(name)}=`
-  const entry = cookies
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(prefix))
-  return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length))
-}
-
-export function serializeCookie(name: string, value: string, options: CookieOptions) {
-  return [
-    `${encodeURIComponent(name)}=${encodeURIComponent(value)}`,
-    `Path=${options.path ?? '/'}`,
-    options.maxAge === undefined ? undefined : `Max-Age=${options.maxAge}`,
-    `SameSite=${options.sameSite ?? 'Lax'}`,
-    options.secure ? 'Secure' : undefined,
-  ]
-    .filter((part) => part !== undefined)
-    .join('; ')
-}
-
-function subscribeToCookies(onChange: () => void) {
-  window.addEventListener(COOKIE_CHANGE_EVENT, onChange)
-  window.addEventListener('storage', onChange)
-  return () => {
-    window.removeEventListener(COOKIE_CHANGE_EVENT, onChange)
-    window.removeEventListener('storage', onChange)
-  }
-}
+import { readCookie, subscribeToCookie, writeCookie, type CookieOptions } from '@/lib/cookie'
 
 /**
  * The server value must match the cookie value rendered on the server.
@@ -64,7 +25,8 @@ export function useCookie<T>(
     () => (serverValue === undefined ? undefined : serialize(serverValue)),
     [serverValue, serialize],
   )
-  const rawValue = useSyncExternalStore(subscribeToCookies, getSnapshot, getServerSnapshot)
+  const subscribe = useCallback((onChange: () => void) => subscribeToCookie(name, onChange), [name])
+  const rawValue = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const value = useMemo(
     () => (rawValue === undefined ? undefined : deserialize(rawValue)),
     [rawValue, deserialize],
@@ -72,20 +34,12 @@ export function useCookie<T>(
 
   const setValue = useCallback(
     (nextValue: T) => {
-      const serialized = serialize(nextValue)
-      // oxlint-disable-next-line unicorn/no-document-cookie
-      document.cookie = serializeCookie(name, serialized, {
+      writeCookie(name, serialize(nextValue), {
         maxAge,
         path,
         sameSite,
-        secure: secure ?? location.protocol === 'https:',
+        secure,
       })
-      window.dispatchEvent(new Event(COOKIE_CHANGE_EVENT))
-      try {
-        localStorage.setItem(COOKIE_SYNC_KEY, `${Date.now()}-${Math.random()}`)
-      } catch (error) {
-        console.error('Could not synchronize cookie across tabs:', error)
-      }
     },
     [name, maxAge, path, sameSite, secure, serialize],
   )

@@ -8,6 +8,9 @@ The app uses TanStack Start, oRPC, Better Auth, PostgreSQL, and S3-compatible
 object storage. Public image URLs support ordered still-image transformations;
 animated GIFs are served as originals.
 
+The light/dark toggle follows the system theme until a preference is selected.
+The selection is saved in a browser cookie and shared across tabs.
+
 ## Local development
 
 1. Install the project dependencies with `vp install`.

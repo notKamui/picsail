@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowDownToLine, ArrowRight, Link2, ShieldCheck, Upload } from 'lucide-react'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 
 const features = [
@@ -31,6 +32,7 @@ export function LandingPage() {
           Picsail<span className="text-muted-foreground">.</span>
         </Link>
         <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-4">
+          <ThemeToggle />
           <Button variant="ghost" asChild>
             <Link to="/sign-in">Sign in</Link>
           </Button>

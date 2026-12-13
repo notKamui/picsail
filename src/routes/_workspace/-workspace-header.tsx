@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { authClient } from '@/lib/auth-client'
@@ -55,6 +56,7 @@ export function WorkspaceHeader({
           </span>
         </div>
         <div className="flex min-w-0 items-center gap-3">
+          <ThemeToggle />
           <span className="hidden max-w-48 truncate text-sm text-muted-foreground sm:block">
             {user.name || user.email}
           </span>

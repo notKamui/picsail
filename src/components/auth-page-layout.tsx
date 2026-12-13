@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 export function AuthPageLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,12 +12,15 @@ export function AuthPageLayout({ children }: { children: React.ReactNode }) {
         >
           Picsail<span className="text-muted-foreground">.</span>
         </Link>
-        <Link
-          to="/"
-          className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" /> Back home
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <ThemeToggle />
+          <Link
+            to="/"
+            className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" /> Back home
+          </Link>
+        </div>
       </header>
       <div className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-16 md:grid-cols-2 md:gap-16">
         <div className="max-w-md">
