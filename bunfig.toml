@@ -1,0 +1,5 @@
+[test]
+# Keep shared React/Radix modules bound to one DOM in the default test run.
+environment = "jsdom"
+preload = ["./scripts/test-setup.ts"]
+reactCompiler = true

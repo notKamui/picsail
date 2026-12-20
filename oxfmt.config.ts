@@ -1,5 +1,3 @@
-import type { OxfmtConfig } from 'vite-plus/fmt'
-
 export default {
   printWidth: 100,
   tabWidth: 2,
@@ -18,10 +16,10 @@ export default {
   },
   ignorePatterns: [
     '**/node_modules/**',
-    '**/pnpm-lock.yaml',
+    '**/bun.lock',
     '**/src/routeTree.gen.ts',
     '**/src/dev-modules.gen.ts',
     '**/.drizzle/**',
     '**/dist/**',
   ],
-} satisfies OxfmtConfig
+}

@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
+// @vitest-environment node
+import { describe, expect, it, vi } from 'vitest'
 import { takeUniqueOrNull } from './utils'
 
-vi.mock('@/server/db', () => ({ db: {} }))
+await vi.mock('@/server/db', () => ({ db: {} }))
 
 describe('takeUniqueOrNull', () => {
   it('returns null for an empty result', () => {

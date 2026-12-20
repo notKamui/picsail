@@ -15,17 +15,17 @@ The application version comes from `package.json` and is shown in the workspace 
 
 ## Local development
 
-1. Install the project dependencies with `vp install`.
+1. Install Bun 1.5 and the project dependencies with `bun install`.
 2. Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a
-   generated secret (`vp run auth:secret`). The example database and storage
+   generated secret (`bun run auth:secret`). The example database and storage
    settings match the development Compose services; do not use their credentials
    in production.
-3. Start PostgreSQL and RustFS with `vp run dev:docker:up`.
-4. Start the app with `vp dev` and open <http://localhost:3000/>. Database
+3. Start PostgreSQL and RustFS with `bun run dev:docker:up`.
+4. Start the app with `bun run dev` and open <http://localhost:3000/>. Database
    migrations and bucket initialization complete before the development server
    starts. Startup logs report their progress; a failure prevents the server from
    starting. Vite's internal restarts do not repeat initialization; stop and
-   start `vp dev` again to run it after changing the database or S3 settings.
+   start `bun run dev` again to run it after changing the database or S3 settings.
 
 On the development sign-in page, use **Quick login as** to sign in as an
 existing account. It is available only from localhost and does not create a
@@ -68,22 +68,24 @@ be accessed without signing in.
 
 ## Production
 
-Build the standalone Node server and container image with:
+Build the Bun server and container image with:
 
 ```sh
-vp build
-vp run start
+bun run build
+bun run start
 docker build -f deployment/Dockerfile -t picsail .
 ```
 
-The standalone server runs `.drizzle` migrations before listening on `PORT`.
+The standalone server runs `.drizzle` migrations before listening on `PORT` with
+`Bun.serve`. It indexes static assets at startup, preloading non-empty files up
+to 5 MiB and serving larger files on demand. Restart it after changing assets.
 For Docker, pass production settings at runtime with an environment file:
 
 ```sh
 docker run --env-file /path/to/picsail.env -p 3000:3000 picsail
 ```
 
-The image runs as a non-root user and does not include Vite+. Configure
+The image runs as a non-root user. Configure
 `DATABASE_URL`, `BASE_URL`, `BETTER_AUTH_SECRET`, and the S3 settings for services
 reachable from the container. `ADMIN_EMAILS` is a comma-separated list of
 existing account email addresses to grant the admin role at startup. The S3
@@ -91,5 +93,14 @@ bucket must already exist.
 
 ## Checks
 
-Run `vp check` for formatting, lint, and type checks, `vp test` for tests, and
-`vp run build` for a production build.
+Run `bun fmt --check`, `bun lint`, and `bun check` for formatting, lint, and
+type checks, `bun test` for tests, and `bun run build` for a production build.
+Vite remains the build and development integration required by TanStack Start.
+Run `bun test --isolate` for per-file isolation, especially when adding tests
+that mix browser and server modules. To enable the staged checks on commit, run
+`git config core.hooksPath .vite-hooks` in your checkout.
+
+VS Code's **Run Task** menu includes Bun format and lint tasks. Format-on-save
+and live lint diagnostics use the recommended Oxc extension and the same Oxc
+config files; they do not run Bun. Oxc's TypeScript configs require Node.js
+22.18+ or 24+.

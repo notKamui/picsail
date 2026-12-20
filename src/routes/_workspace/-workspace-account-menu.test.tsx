@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Sidebar, SidebarFooter, SidebarProvider } from '@/components/ui/sidebar'
 import { useWorkspaceSignOut } from './-use-workspace-sign-out'
 import { WorkspaceAccountMenu } from './-workspace-account-menu'
@@ -14,14 +14,14 @@ const mocks = vi.hoisted(() => ({
   invalidate: vi.fn(),
 }))
 
-vi.mock('@tanstack/react-router', () => ({
+await vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ navigate: mocks.navigate, invalidate: mocks.invalidate }),
 }))
-vi.mock('@/lib/auth-client', () => ({ authClient: { signOut: mocks.signOut } }))
-vi.mock('@/lib/session-query', () => ({
+await vi.mock('@/lib/auth-client', () => ({ authClient: { signOut: mocks.signOut } }))
+await vi.mock('@/lib/session-query', () => ({
   currentUserQueryOptions: () => ({ queryKey: ['session'] }),
 }))
-vi.mock('@/lib/orpc', () => ({
+await vi.mock('@/lib/orpc', () => ({
   orpc: {
     files: {
       list: { key: () => ['files', 'list'] },

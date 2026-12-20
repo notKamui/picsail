@@ -1,8 +1,9 @@
+// @vitest-environment node
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, createLogger, createServer, type ViteDevServer } from 'vite'
-import { expect, it, vi } from 'vite-plus/test'
+import { expect, it, vi } from 'vitest'
 import * as z from 'zod'
 import { devOnlyPlugin } from './dev-only'
 import { orpcRouterPlugin } from './orpc-router'

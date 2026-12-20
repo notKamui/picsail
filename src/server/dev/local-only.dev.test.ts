@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { call } from '@orpc/server'
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   getRequest: vi.fn(),
@@ -8,12 +9,12 @@ const mocks = vi.hoisted(() => ({
   devSignIn: vi.fn(),
 }))
 
-vi.mock('@tanstack/react-start/server', () => ({
+await vi.mock('@tanstack/react-start/server', () => ({
   getRequest: mocks.getRequest,
   getRequestIP: mocks.getRequestIP,
 }))
-vi.mock('@/server/auth', () => ({ auth: { api: { devSignIn: mocks.devSignIn } } }))
-vi.mock('@/server/db', () => ({
+await vi.mock('@/server/auth', () => ({ auth: { api: { devSignIn: mocks.devSignIn } } }))
+await vi.mock('@/server/db', () => ({
   db: { select: () => ({ from: () => ({ orderBy: mocks.listUsers }) }) },
 }))
 

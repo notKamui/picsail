@@ -1,5 +1,6 @@
+// @vitest-environment node
 import sharp from 'sharp'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it } from 'vitest'
 import {
   calculateBlurhash,
   imageExtension,
@@ -85,7 +86,7 @@ describe('ordered image transformations', () => {
     const rotated = await transformImageBytes(image, [{ type: 'rotate', direction }])
     const { data, info } = await sharp(rotated).raw().toBuffer({ resolveWithObject: true })
     expect(info).toMatchObject({ width: 1, height: 2 })
-    expect([...data]).toEqual(expectedPixels)
+    expect([...data]).toEqual([...expectedPixels])
   })
 
   it.each(['jpeg', 'png', 'webp', 'avif'] as const)(

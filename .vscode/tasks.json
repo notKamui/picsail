@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Bun: Format current file",
+      "type": "process",
+      "command": "bun",
+      "args": ["fmt", "--no-script", "${file}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bun: Format workspace",
+      "type": "process",
+      "command": "bun",
+      "args": ["fmt", "--no-script"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bun: Lint workspace",
+      "type": "process",
+      "command": "bun",
+      "args": ["lint", "--no-script", "--format", "unix"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": {
+        "owner": "bun-lint",
+        "source": "bun lint",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (.*) \\[(Error|Warning)/([^\\]]+)\\]$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4,
+          "severity": 5,
+          "code": 6
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it } from 'vitest'
 import { tryAsync } from './try'
 
 function rejectValue(reason: unknown): Promise<never> {
@@ -20,7 +20,9 @@ describe('tryAsync', () => {
   it.each([null, undefined, false, 0, 'failure'])(
     'returns the original non-Error rejection (%s)',
     async (reason) => {
-      expect(await tryAsync(rejectValue(reason))).toEqual([reason, null])
+      const [error, result] = await tryAsync(rejectValue(reason))
+      expect(error as unknown).toEqual(reason)
+      expect(result).toBeNull()
     },
   )
 

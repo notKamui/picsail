@@ -1,8 +1,9 @@
+// @vitest-environment node
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resolveConfig } from 'vite'
-import { expect, it } from 'vite-plus/test'
+import { expect, it } from 'vitest'
 import { devModulesPlugin } from './dev-modules'
 
 it('generates a type map of source modules, skipping tests and generated files', async () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it } from 'vitest'
 import { publicFilePath, thumbnailFilePath } from './public-file-url'
 
 describe('thumbnailFilePath', () => {

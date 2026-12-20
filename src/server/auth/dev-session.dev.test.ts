@@ -1,6 +1,7 @@
+// @vitest-environment node
 import { betterAuth } from 'better-auth'
 import { memoryAdapter } from 'better-auth/adapters/memory'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it } from 'vitest'
 import devSession from './dev-session.dev'
 
 describe('development session', () => {

@@ -1,1 +1,2 @@
-vp staged
+#!/bin/sh
+bun lint --staged --fix && bun fmt --staged

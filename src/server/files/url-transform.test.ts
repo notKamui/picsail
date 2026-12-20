@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
 import { parseImageTransforms, parsePublicImageUrl } from './url-transform'
 
 describe('public image URLs', () => {

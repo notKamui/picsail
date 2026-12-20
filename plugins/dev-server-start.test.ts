@@ -1,9 +1,10 @@
+// @vitest-environment node
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createServer, resolveConfig } from 'vite'
-import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest'
 import type { DevModules } from '../src/dev-modules.gen'
 import { createDevStartupPlugin } from './dev-server-start'
 

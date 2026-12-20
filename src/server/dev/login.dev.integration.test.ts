@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createORPCClient } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 import type { RouterClient } from '@orpc/server'
@@ -6,7 +7,7 @@ import { createServerEntry, getResponseHeaders } from '@tanstack/react-start/ser
 import { betterAuth } from 'better-auth'
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
-import { expect, it, vi } from 'vite-plus/test'
+import { expect, it, vi } from 'vitest'
 import devSession from '@/server/auth/dev-session.dev'
 
 it('creates an authenticated session through the oRPC login procedure', async () => {
@@ -22,7 +23,7 @@ it('creates an authenticated session through the oRPC login procedure', async ()
     body: { name: 'Test', email: 'test@example.test', password: 'a-test-password' },
   })
 
-  vi.doMock('@/server/auth', () => ({ auth }))
+  await vi.doMock('@/server/auth', () => ({ auth }))
   try {
     const { default: login } = await import('./login.dev.rpc')
     const router = { dev: { login } }

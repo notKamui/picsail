@@ -2,7 +2,7 @@
 import { runInNewContext } from 'node:vm'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { writeCookie } from '@/lib/cookie'
 import { applyInitialTheme, THEME_COOKIE, themeScript } from '@/lib/theme'
 import { ThemeToggle } from './theme-toggle'

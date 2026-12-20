@@ -1,10 +1,11 @@
+// @vitest-environment node
 import { resolve } from 'node:path'
 import { createServer, type Plugin } from 'vite'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { migrateDatabasePlugin } from './migrate-database'
 
 const migrateDatabase = vi.hoisted(() => vi.fn())
-vi.mock('../src/server/db/migrate', () => ({ migrateDatabase }))
+await vi.mock('../src/server/db/migrate', () => ({ migrateDatabase }))
 
 const fakeEnv: Plugin = {
   name: 'fake-env',

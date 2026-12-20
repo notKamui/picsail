@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vitest'
 import { preloadQuery } from './preload-query'
 
 describe('preloadQuery', () => {

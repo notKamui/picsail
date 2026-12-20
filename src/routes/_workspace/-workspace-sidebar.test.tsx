@@ -1,16 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vitest'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import pkg from '../../../package.json' with { type: 'json' }
 import { WorkspaceSidebar } from './-workspace-sidebar'
 
-vi.mock('@tanstack/react-router', () => ({
+await vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
   ),
 }))
 
-vi.mock('./-workspace-account-menu', () => ({
+await vi.mock('./-workspace-account-menu', () => ({
   WorkspaceAccountMenu: () => null,
 }))
 

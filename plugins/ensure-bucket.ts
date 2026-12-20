@@ -1,4 +1,4 @@
-import { createDevStartupPlugin } from './dev-server-start'
+import { createDevStartupPlugin } from './dev-server-start.ts'
 
 /**
  * Creates a development-only Vite plugin that initializes the S3 bucket when the

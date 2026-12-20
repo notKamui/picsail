@@ -1,8 +1,8 @@
 import { resolve } from 'node:path'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
-import { migrateDatabase } from '../src/server/db/migrate'
-import { createDevStartupPlugin } from './dev-server-start'
+import { migrateDatabase } from '../src/server/db/migrate.ts'
+import { createDevStartupPlugin } from './dev-server-start.ts'
 
 export const migrateDatabasePlugin = createDevStartupPlugin(
   'migrate-database',

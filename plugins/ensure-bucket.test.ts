@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { createServer, type Plugin } from 'vite'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ensureBucketPlugin } from './ensure-bucket'
 
 const fakeStorage: Plugin = {

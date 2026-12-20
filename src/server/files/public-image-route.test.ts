@@ -1,5 +1,6 @@
+// @vitest-environment node
 import sharp from 'sharp'
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const state = vi.hoisted(() => ({
   source: new Uint8Array(),
@@ -10,7 +11,7 @@ const state = vi.hoisted(() => ({
   sourceMissing: false,
 }))
 
-vi.mock('@/server/db', () => ({
+await vi.mock('@/server/db', () => ({
   db: {
     select: () => ({
       from: () => ({
@@ -31,7 +32,7 @@ vi.mock('@/server/db', () => ({
   takeUniqueOrNull: <T>(rows: T[]) => rows[0] ?? null,
 }))
 
-vi.mock('@/server/storage', () => ({
+await vi.mock('@/server/storage', () => ({
   storage: {
     open: async () => {
       state.opens++
@@ -41,7 +42,7 @@ vi.mock('@/server/storage', () => ({
   },
 }))
 
-vi.mock('./variant-cache', () => ({
+await vi.mock('./variant-cache', () => ({
   openCachedVariant: async (key: string) => {
     const entry = state.cache.get(key)
     if (!entry) return null

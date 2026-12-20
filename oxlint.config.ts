@@ -1,5 +1,3 @@
-import type { OxlintConfig } from 'vite-plus/lint'
-
 export default {
   options: {
     typeAware: true,
@@ -18,10 +16,9 @@ export default {
     'promise',
     'node',
   ],
-  jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
   ignorePatterns: [
     '**/node_modules/**',
-    '**/pnpm-lock.yaml',
+    '**/bun.lock',
     '**/src/routeTree.gen.ts',
     '**/src/dev-modules.gen.ts',
     '**/.drizzle/**',
@@ -31,7 +28,6 @@ export default {
     correctness: 'error',
   },
   rules: {
-    'vite-plus/prefer-vite-plus-imports': 'error',
     // React Compiler (https://oxc.rs/blog/2026-08-18-react-compiler-support)
     // Recommended / correctness
     'react/error-boundaries': 'error',
@@ -357,4 +353,4 @@ export default {
     'unicorn/text-encoding-identifier-case': 'error',
     'unicorn/throw-new-error': 'error',
   },
-} satisfies OxlintConfig
+}

@@ -1,38 +1,33 @@
 # syntax=docker/dockerfile:1
 
-FROM ghcr.io/voidzero-dev/vite-plus:latest AS build
+FROM oven/bun:1.5.0 AS build
 WORKDIR /app
 
-COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version ./
-RUN vp install --frozen-lockfile
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
-COPY --chown=vp:vp . .
+COPY . .
 ENV NODE_ENV=production
 ENV BUILD_ENV=production
-RUN vp run build
-RUN cp "$(vp env which node | head -1)" /tmp/node \
-  && cp -L /usr/lib/*/libatomic.so.1 /tmp/libatomic.so.1
+RUN bun run build
 
-FROM ghcr.io/voidzero-dev/vite-plus:latest AS deps
+FROM oven/bun:1.5.0 AS deps
 WORKDIR /app
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
-COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version ./
-RUN vp install --frozen-lockfile --prod
-
-FROM gcr.io/distroless/cc-debian13:nonroot AS runtime
+FROM oven/bun:1.5.0-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV BUILD_ENV=production
-ENV LD_LIBRARY_PATH=/usr/local/lib
 
-COPY --from=build /tmp/node /usr/local/bin/node
-COPY --from=build /tmp/libatomic.so.1 /usr/local/lib/libatomic.so.1
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/public ./public
-COPY --from=build /app/.drizzle ./.drizzle
-COPY --from=build /app/package.json ./
+COPY --from=deps --chown=bun:bun /app/node_modules ./node_modules
+COPY --from=build --chown=bun:bun /app/dist ./dist
+COPY --from=build --chown=bun:bun /app/public ./public
+COPY --from=build --chown=bun:bun /app/.drizzle ./.drizzle
+COPY --from=build --chown=bun:bun /app/package.json ./
 
+USER bun
 EXPOSE 3000
-ENTRYPOINT ["/usr/local/bin/node"]
+ENTRYPOINT ["bun"]
 CMD ["dist/serve.js"]
