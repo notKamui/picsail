@@ -1,4 +1,4 @@
-import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Plugin, ViteDevServer } from 'vite'
 
@@ -41,35 +41,30 @@ function toRouteSegment(segment: string): string {
 }
 
 /**
- * Recursively discovers .rpc.ts files for the router generation plugin.
- * @param directory - Directory currently being scanned.
+ * Discovers `.rpc.ts` files for the router generation plugin.
  * @param root - Procedure root used to derive route segments.
  * @returns Absolute file paths and their validated router paths.
  * @throws For filesystem errors or invalid/prohibited route segments.
  */
-async function findProcedures(directory: string, root: string): Promise<ProcedureFile[]> {
-  const entries = await readdir(directory, { withFileTypes: true })
+async function findProcedures(root: string): Promise<ProcedureFile[]> {
   const files: ProcedureFile[] = []
 
-  for (const entry of entries) {
-    const absolutePath = path.join(directory, entry.name)
-
-    if (entry.isDirectory()) {
-      files.push(...(await findProcedures(absolutePath, root)))
-      continue
-    }
-
-    if (!entry.isFile() || !entry.name.endsWith('.rpc.ts')) continue
-
-    const relativePath = path.relative(root, absolutePath).replaceAll(path.sep, '/')
-    const dev = entry.name.endsWith('.dev.rpc.ts')
-    const route = relativePath
+  for await (const relativePath of new Bun.Glob('**/*.rpc.ts').scan({
+    cwd: root,
+    absolute: false,
+    onlyFiles: true,
+  })) {
+    const absolutePath = path.join(root, relativePath)
+    const normalized = relativePath.replaceAll(path.sep, '/')
+    const fileName = path.basename(normalized)
+    const dev = fileName.endsWith('.dev.rpc.ts')
+    const route = normalized
       .slice(0, -(dev ? '.dev.rpc.ts' : '.rpc.ts').length)
       .split(/[/.]/)
       .map(toRouteSegment)
 
     if (route.some((segment) => segment === '__proto__')) {
-      throw new Error(`Invalid oRPC procedure filename: ${relativePath}`)
+      throw new Error(`Invalid oRPC procedure filename: ${normalized}`)
     }
 
     files.push({ filePath: absolutePath, route, dev })
@@ -183,24 +178,15 @@ export const router = {
  * @returns True if the file was written, false if it was already up to date.
  */
 async function generate(proceduresDir: string, outputPath: string) {
-  const foundFiles = await findProcedures(proceduresDir, proceduresDir)
-  const files = foundFiles.reduce<ProcedureFile[]>((sorted, file) => {
-    const index = sorted.findIndex((entry) => entry.filePath.localeCompare(file.filePath) > 0)
-    if (index === -1) sorted.push(file)
-    else sorted.splice(index, 0, file)
-    return sorted
-  }, [])
+  const foundFiles = await findProcedures(proceduresDir)
+  const files = [...foundFiles]
+  files.sort((left, right) => left.filePath.localeCompare(right.filePath))
   const content = buildRouter(files, outputPath)
 
   await mkdir(path.dirname(outputPath), { recursive: true })
-
-  try {
-    if ((await readFile(outputPath, 'utf8')) === content) return false
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-  }
-
-  await writeFile(outputPath, content)
+  const existing = Bun.file(outputPath)
+  if ((await existing.exists()) && (await existing.text()) === content) return false
+  await Bun.write(outputPath, content)
   return true
 }
 

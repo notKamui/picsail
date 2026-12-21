@@ -23,11 +23,10 @@ ENV BUILD_ENV=production
 
 COPY --from=deps --chown=bun:bun /app/node_modules ./node_modules
 COPY --from=build --chown=bun:bun /app/dist ./dist
-COPY --from=build --chown=bun:bun /app/public ./public
 COPY --from=build --chown=bun:bun /app/.drizzle ./.drizzle
 COPY --from=build --chown=bun:bun /app/package.json ./
 
 USER bun
 EXPOSE 3000
 ENTRYPOINT ["bun"]
-CMD ["dist/serve.js"]
+CMD ["--no-env-file", "dist/serve.js"]

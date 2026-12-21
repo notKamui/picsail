@@ -76,10 +76,16 @@ bun run start
 docker build -f deployment/Dockerfile -t picsail .
 ```
 
-The standalone server runs `.drizzle` migrations before listening on `PORT` with
-`Bun.serve`. It indexes static assets at startup, preloading non-empty files up
-to 5 MiB and serving larger files on demand. Restart it after changing assets.
-For Docker, pass production settings at runtime with an environment file:
+The standalone server loads the project-root `.env` (without Bun's
+`.env.production` cascade), runs `.drizzle` migrations, ensures the S3 bucket
+and cache lifecycle rule exist, then listens on `PORT` with `Bun.serve`. Idle
+timeouts are disabled so uploads and image work are not cut off. Request bodies
+are capped at `MAX_UPLOAD_BYTES` plus a small multipart overhead. It indexes
+static assets at startup, preloading non-empty files up to 5 MiB and serving
+larger files on demand. A Vite-like per-file preload table is logged by default;
+set `ASSET_PRELOAD_VERBOSE_LOGGING=false` to silence it. Restart it after
+changing assets. For Docker, pass
+production settings at runtime with an environment file:
 
 ```sh
 docker run --env-file /path/to/picsail.env -p 3000:3000 picsail
@@ -88,17 +94,25 @@ docker run --env-file /path/to/picsail.env -p 3000:3000 picsail
 The image runs as a non-root user. Configure
 `DATABASE_URL`, `BASE_URL`, `BETTER_AUTH_SECRET`, and the S3 settings for services
 reachable from the container. `ADMIN_EMAILS` is a comma-separated list of
-existing account email addresses to grant the admin role at startup. The S3
-bucket must already exist.
+existing account email addresses to grant the admin role at startup.
 
 ## Checks
 
-Run `bun fmt --check`, `bun lint`, and `bun check` for formatting, lint, and
-type checks, `bun test` for tests, and `bun run build` for a production build.
+Bun provides lint, format, and typecheck as built-in commands (no `package.json`
+wrappers). From the project root:
+
+```sh
+bun fmt --check
+bun lint
+bun check
+bun test
+bun run build
+```
+
 Vite remains the build and development integration required by TanStack Start.
 Run `bun test --isolate` for per-file isolation, especially when adding tests
 that mix browser and server modules. To enable the staged checks on commit, run
-`git config core.hooksPath .vite-hooks` in your checkout.
+`git config core.hooksPath .githooks` in your checkout.
 
 VS Code's **Run Task** menu includes Bun format and lint tasks. Format-on-save
 and live lint diagnostics use the recommended Oxc extension and the same Oxc

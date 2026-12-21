@@ -1,4 +1,6 @@
-export default {
+import { defineConfig } from 'oxlint'
+
+export default defineConfig({
   options: {
     typeAware: true,
     typeCheck: true,
@@ -353,4 +355,4 @@ export default {
     'unicorn/text-encoding-identifier-case': 'error',
     'unicorn/throw-new-error': 'error',
   },
-}
+})

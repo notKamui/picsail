@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Plugin, ViteDevServer } from 'vite'
 
@@ -37,6 +37,22 @@ ${entries.join('\n')}
 }
 
 /**
+ * Lists TypeScript source files under `sourceDir`, excluding generated and test files.
+ */
+async function listSourceFiles(sourceDir: string): Promise<string[]> {
+  const files: string[] = []
+  for await (const relativePath of new Bun.Glob('**/*.{ts,tsx}').scan({
+    cwd: sourceDir,
+    absolute: false,
+    onlyFiles: true,
+  })) {
+    if (EXCLUDED_FILE.test(relativePath)) continue
+    files.push(path.join(sourceDir, relativePath))
+  }
+  return files
+}
+
+/**
  * Regenerates the type map, writing the file only when its content changed.
  * @param root - Project root.
  * @param sourceDir - Absolute directory scanned for modules.
@@ -44,19 +60,13 @@ ${entries.join('\n')}
  * @returns True if the file was written.
  */
 async function generate(root: string, sourceDir: string, outputPath: string) {
-  const entries = await readdir(sourceDir, { recursive: true })
-  const files = entries
-    .filter((file) => SOURCE_FILE.test(file) && !EXCLUDED_FILE.test(file))
-    .map((file) => path.join(sourceDir, file))
+  const files = await listSourceFiles(sourceDir)
   const content = buildTypes(files, root, outputPath)
 
   await mkdir(path.dirname(outputPath), { recursive: true })
-  try {
-    if ((await readFile(outputPath, 'utf8')) === content) return false
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-  }
-  await writeFile(outputPath, content)
+  const existing = Bun.file(outputPath)
+  if ((await existing.exists()) && (await existing.text()) === content) return false
+  await Bun.write(outputPath, content)
   return true
 }
 

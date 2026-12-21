@@ -57,6 +57,8 @@
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
 
+  "oxc.path.oxlint": "./node_modules/.bin/oxlint",
+  "oxc.path.oxfmt": "./node_modules/.bin/oxfmt",
   "oxc.configPath": "oxlint.config.ts",
   "oxc.fmt.configPath": "oxfmt.config.ts",
   "editor.formatOnSave": true,

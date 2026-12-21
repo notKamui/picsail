@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 import { formatDateLong, formatNumber } from './format'
 
 describe('file display formatting', () => {
@@ -13,7 +13,7 @@ describe('file display formatting', () => {
       for (const zone of ['UTC', 'America/Los_Angeles', 'Asia/Tokyo']) {
         process.env.TZ = zone
         expect(formatDateLong(new Date('2026-11-07T13:26:15.000Z'))).toBe(
-          'Nov 7, 2026, 1:26:15 PM UTC',
+          'Nov 7, 2026 at 1:26:15 PM UTC',
         )
       }
     } finally {

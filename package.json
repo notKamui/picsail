@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build && bun build ./scripts/serve.ts --target=bun --packages=external --outfile=dist/serve.js",
-    "start": "bun dist/serve.js",
+    "start": "bun --no-env-file dist/serve.js",
     "up": "bunx taze major -lI --maturity-period 1 --request-timeout 10000",
     "dev:docker": "docker compose -f docker-compose.dev.yml",
     "dev:docker:up": "docker compose -f docker-compose.dev.yml up -d",
@@ -69,7 +69,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "dotenv": "^18.0.10",
     "drizzle-kit": "1.0.0-rc.6",
     "jsdom": "^31.3.0",
     "oxfmt": "^0.83.0",
