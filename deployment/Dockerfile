@@ -29,7 +29,6 @@ COPY --from=build /tmp/node /usr/local/bin/node
 COPY --from=build /tmp/libatomic.so.1 /usr/local/lib/libatomic.so.1
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/public ./public
 COPY --from=build /app/.drizzle ./.drizzle
 COPY --from=build /app/package.json ./
 

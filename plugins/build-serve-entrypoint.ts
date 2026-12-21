@@ -13,6 +13,7 @@ export function buildServeEntrypoint(): Vite.PluginOption {
 
       await Vite.build({
         appType: 'custom',
+        resolve: { tsconfigPaths: true },
         build: {
           ssr: 'scripts/serve.ts',
           copyPublicDir: false,
@@ -20,7 +21,7 @@ export function buildServeEntrypoint(): Vite.PluginOption {
           minify: 'oxc',
           outDir: 'dist',
           rolldownOptions: {
-            external: (id) => !id.startsWith('.') && !isAbsolute(id),
+            external: (id) => !id.startsWith('.') && !id.startsWith('@/') && !isAbsolute(id),
             output: {
               entryFileNames: 'serve.js',
               format: 'es',
